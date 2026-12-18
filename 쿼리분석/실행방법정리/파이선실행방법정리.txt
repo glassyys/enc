@@ -1,0 +1,93 @@
+■ DB연결정보
+mysql.conf
+[mysql]
+host = 111.2.3.2
+port = 3000
+user = user1
+password = pass1
+database = dbschma
+charset = utf8mb4
+
+■ DB스키마정보
+db_schema.env
+SCH_01="schema01"
+SCH_02="schema02"
+--> 스키마정보저장
+${SCH_01} -> schema01
+
+■ 체크단어리스트
+hard_row.txt
+aaa
+bbb
+
+
+
+1. LOCAL 파일에 칼럼저장후 LOCAL소스에서 매칭쿼리구문 추출
+참고 mysql DB 파일정보 실행디렉토리에 있으면 됨
+
+
+
+■ LOCAL VS CODE 터미널에서 실행
+1) 실행문법
+python 프로그램.py --in 체크칼럼리스트파일 `
+로컬소스경로 `
+결과적재테이블명(DB스키마포함) `
+--mid ABC `
+--db
+
+2) 예시
+python sql_local_col_list01.py --in E:\date\hard_row.txt `
+E:\workspace\ABC `
+schema.tb_nm `
+--mid ABC `
+--db
+
+2. 테이블기준 칼럼조회후 칼럼중복제거후 소스내 매칭쿼리추출
+
+sql_v12_full_new_03_local.py
+
+1) 실행문법
+python sql_v12_full_new_03_local.py 로컬소스경로 칼럼조회기준테이블명 --db --where NEW  --conf mysql접속정보파일경로및파일명
+
+--where 값없음 --> NEW/OLD 조건제외한 전체대상
+--where NEW --> NEW 조건에 맞는 쿼리 소스내하드코딩
+--where OLD --> OLD 조건에 맞는 쿼리 소스내하드코딩
+
+2) 예시
+python sql_v12_full_new_03_local.py E:\workspace\ABC  tbl_chk --db --where NEW  --conf E:\SRC\mysql.conf
+
+tbl_chk --> dbschma.tbl_chk 조회후 컬럼추출
+E:\workspace\ABC 경로의 소스에서
+추출된 칼럼기준으로 매칭자료 조회후
+--> 정해진테이블명 규칙에 따라
+--> 매칭테이블과 쿼리자료테이블에 결과 저장
+
+
+
+■ 서버실행
+
+1. LOCAL 파일에 칼럼저장후 서버소스에서 매칭쿼리구문 추출 및 결과 테이블 저장
+
+.csv 파일내용(파일명변경가능) --> 헤더는 제거후 분석
+tbl_name,column_name,tobe_enc_key,tobe_enc_rsn
+tb01,col01,key1,코드
+--mode SIMPLE --> 테이블리니지(소스타겟)
+--mode DETAIL --> 테이블리니지(소스타겟  view CTE테이블 포함)
+--> 서버터미널에서 실행
+
+1) 실행문법
+python3 프로그램.py 서버소스경로 \
+파일명.csv \
+--mode SIMPLE/DETAIL \
+--db
+
+2) 예시
+python3 sql_v12_full_new_05_col.py /SRC/ABC \
+/home/p01/chk_col.csv \
+--mode SIMPLE \
+--db
+
+결과적재테이블명
+가)테이블리니지 : dbschma.사번_all_simple
+나)테이블쿼리추출저장 : dbschma.사번_all_simple_query_text
+다)매칭칼럼쿼리유형정보 : dbschma.사번_all_simple_col_match
